@@ -1,27 +1,46 @@
 # NOteex
-Text-first social platform foundation.
 
-## Included
-- Next.js application and responsive interface.
-- Registration/login APIs with bcrypt password hashing and signed HTTP-only sessions.
-- Neon PostgreSQL schema and connection helper.
-- Real post feed and publishing API.
-- Member search by username/display name.
-- Text Story API with user-selected expiry (1, 6, 12, 24, 48 or 72 hours); expired stories remain queryable by their owner for archive use.
-- Private My Text Book create/read API.
+A text-first social platform by NAJIC. No demo accounts or seeded fake posts are included.
 
-## Setup
-1. Create a Neon PostgreSQL database and run `db/schema.sql`.
-2. Copy `.env.example` to `.env.local`; set `DATABASE_URL` and a random `AUTH_SECRET` of at least 32 characters.
-3. Run `npm install`, then `npm run dev`.
+## Implemented in the current foundation
 
-## Not yet complete
-Story and notebook screens, profile editing, reactions/comments, real-time messenger, offline message queue/sync, and Google Drive backup are not complete. No demo accounts or seeded posts are included. Database environment variables are required for live data. Do not commit production secrets.
+- Next.js application with a responsive member interface.
+- Registration, password hashing, signed HTTP-only sessions and logout.
+- Email verification flow using six-digit codes, resend cooldown and expiry.
+- Forgot-password and single-use password-reset links.
+- Login throttling after repeated incorrect credentials.
+- Authenticator-based 2FA with one-time recovery codes.
+- Neon PostgreSQL integration.
+- Text posts, member search, follow/unfollow API, likes and comments API.
+- Text stories with publisher-selected expiry and personal Story Archive.
+- Private notebook entries and saved-post Text Books.
+- One-to-one text messaging with delivery/read timestamps and block enforcement.
+- Notifications, admin broadcasts, reports and audit logs.
+- Profile editing and public/private visibility.
+- Founder/admin logo upload; logo remains blank until the founder uploads the real asset.
 
-## Email account security
-- Registration requires email verification before a session is created.
-- Six-digit verification codes expire after 10 minutes and have a five-attempt limit.
-- Verification resend is rate-limited to one request per minute.
-- Password reset links are single-use and expire after one hour.
-- Configure `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and `APP_URL` in the deployment environment. Never commit secrets.
-- Apply the new email-authentication SQL additions from the end of `db/schema.sql` to the existing Neon database before enabling this version.
+## Required deployment configuration
+
+Set these as Vercel environment variables (never commit values):
+- `DATABASE_URL`
+- `AUTH_SECRET` (at least 32 characters)
+- `ADMIN_EMAILS`
+- `RESEND_API_KEY`
+- `RESEND_FROM_EMAIL` (must use a verified sender/domain in Resend)
+- `APP_URL` (the canonical production URL)
+
+## Database migration
+
+The current `db/schema.sql` includes the initial schema and later additions for email verification, password reset, login throttling, 2FA recovery codes and founder-managed branding. If the initial schema was already applied, run the new additions at the end of the file in Neon SQL Editor before deploying the matching application to production.
+
+## Still pending before public launch
+
+- Apply and verify the latest schema additions in Neon.
+- Add the Resend key and verified sender address, then test registration, verification, resend and password reset end to end.
+- Upload the founder-provided real logo (no substitute logo is bundled).
+- Complete end-to-end tests for every member and admin workflow, permissions and mobile layouts.
+- Improve messenger beyond the current request/refresh flow: realtime delivery and offline queue/sync.
+- Profile photo/media upload and push notifications.
+- Group chat, voice/video calls, monetization/ads and the Android application are later phases.
+
+A successful Vercel build alone does not mean these workflows have passed production testing.
