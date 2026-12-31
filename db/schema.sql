@@ -49,3 +49,7 @@ CREATE TABLE IF NOT EXISTS user_reports(
 );
 CREATE INDEX IF NOT EXISTS user_reports_status_idx ON user_reports(status,created_at DESC);
 CREATE INDEX IF NOT EXISTS user_blocks_blocked_idx ON user_blocks(blocked_id);
+
+-- Authenticator-based two-factor authentication
+ALTER TABLE users ADD COLUMN IF NOT EXISTS two_factor_enabled BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS two_factor_secret_enc TEXT;
