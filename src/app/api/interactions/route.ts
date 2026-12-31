@@ -25,10 +25,10 @@ export async function POST(req:Request){
   if(!rows[0]||String(rows[0].id)===String(u.id))return NextResponse.json({error:"সদস্য পাওয়া যায়নি"},{status:404});
   const peer=String(rows[0].id);const blocked=await sql()`SELECT 1 FROM user_blocks WHERE (blocker_id=${String(u.id)} AND blocked_id=${peer}) OR (blocker_id=${peer} AND blocked_id=${String(u.id)}) LIMIT 1`;
   if(blocked.length)return NextResponse.json({error:"ব্লক করা সদস্যকে Follow করা যাবে না"},{status:403});
-  if(rows[0].profile_visibility==="private")return NextResponse.json({error:"এই প্রোফাইল Private। Follow Request সুবিধা চালু না হওয়া পর্যন্ত Follow করা যাচ্ছে না।"},{status:403});
   const exists=await sql()`SELECT follower_id FROM follows WHERE follower_id=${String(u.id)} AND following_id=${peer}`;
-  if(exists.length)await sql()`DELETE FROM follows WHERE follower_id=${String(u.id)} AND following_id=${peer}`;else await sql()`INSERT INTO follows(follower_id,following_id) VALUES(${String(u.id)},${peer})`;
-  return NextResponse.json({following:!exists.length});
+  if(exists.length){await sql()`DELETE FROM follows WHERE follower_id=${String(u.id)} AND following_id=${peer}`;return NextResponse.json({following:false})}
+  if(rows[0].profile_visibility==="private"){const pending=await sql()`SELECT id,status FROM follow_requests WHERE requester_id=${String(u.id)} AND target_id=${peer} LIMIT 1`;if(pending[0]?.status==="pending")return NextResponse.json({following:false,requested:true});await sql()`INSERT INTO follow_requests(id,requester_id,target_id,status,created_at,updated_at) VALUES(${randomUUID()},${String(u.id)},${peer},'pending',NOW(),NOW()) ON CONFLICT(requester_id,target_id) DO UPDATE SET status='pending',updated_at=NOW()`;return NextResponse.json({following:false,requested:true})}
+  await sql()`INSERT INTO follows(follower_id,following_id) VALUES(${String(u.id)},${peer})`;return NextResponse.json({following:true});
  }
  return NextResponse.json({error:"অজানা action"},{status:400});
  }catch{return NextResponse.json({error:"অনুরোধ সম্পন্ন করা যায়নি"},{status:503})}
