@@ -1,4 +1,5 @@
-import {NextResponse} from "next/server";\nimport {randomUUID} from "node:crypto";
+import {NextResponse} from "next/server";
+import {randomUUID} from "node:crypto";
 import {currentUser} from "@/lib/auth";
 import {sql} from "@/lib/db";
 function isAdmin(email:string){return (process.env.ADMIN_EMAILS??"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean).includes(email.toLowerCase())}
