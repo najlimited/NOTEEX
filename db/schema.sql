@@ -17,3 +17,11 @@ CREATE TABLE IF NOT EXISTS saved_books(id TEXT PRIMARY KEY,owner_id TEXT NOT NUL
 CREATE TABLE IF NOT EXISTS saved_book_pages(id TEXT PRIMARY KEY,book_id TEXT NOT NULL REFERENCES saved_books(id) ON DELETE CASCADE,post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,saved_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),UNIQUE(book_id,post_id));
 CREATE INDEX IF NOT EXISTS saved_books_owner_idx ON saved_books(owner_id,updated_at DESC);
 CREATE INDEX IF NOT EXISTS saved_book_pages_idx ON saved_book_pages(book_id,saved_at ASC);
+
+-- Security, notification delivery and moderation foundations
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_verified BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_visibility TEXT NOT NULL DEFAULT 'public' CHECK(profile_visibility IN ('public','private'));
+CREATE TABLE IF NOT EXISTS notifications(id TEXT PRIMARY KEY,title TEXT NOT NULL CHECK(char_length(title) BETWEEN 1 AND 160),body TEXT NOT NULL CHECK(char_length(body) BETWEEN 1 AND 3000),audience TEXT NOT NULL DEFAULT 'all' CHECK(audience IN ('all','verified')),created_by TEXT NOT NULL REFERENCES users(id),created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+CREATE TABLE IF NOT EXISTS notification_reads(notification_id TEXT NOT NULL REFERENCES notifications(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,read_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),PRIMARY KEY(notification_id,user_id));
+CREATE INDEX IF NOT EXISTS notifications_created_idx ON notifications(created_at DESC);
+CREATE TABLE IF NOT EXISTS admin_audit_log(id TEXT PRIMARY KEY,admin_id TEXT NOT NULL REFERENCES users(id),action TEXT NOT NULL,details JSONB NOT NULL DEFAULT '{}'::jsonb,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
