@@ -89,3 +89,11 @@ CREATE TABLE IF NOT EXISTS two_factor_recovery_codes(
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS two_factor_recovery_user_idx ON two_factor_recovery_codes(user_id,used_at);
+
+-- Founder-managed site branding; logo remains empty until the founder uploads one
+CREATE TABLE IF NOT EXISTS app_settings(
+  setting_key TEXT PRIMARY KEY,
+  setting_value TEXT NOT NULL,
+  updated_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
