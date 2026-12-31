@@ -97,3 +97,7 @@ CREATE TABLE IF NOT EXISTS app_settings(
   updated_by TEXT REFERENCES users(id) ON DELETE SET NULL,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Delivery timestamp is set only when the recipient fetches the message.
+ALTER TABLE messages ALTER COLUMN delivered_at DROP DEFAULT;
+ALTER TABLE messages ALTER COLUMN delivered_at DROP NOT NULL;
