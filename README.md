@@ -17,3 +17,11 @@ Text-first social platform foundation.
 
 ## Not yet complete
 Story and notebook screens, profile editing, reactions/comments, real-time messenger, offline message queue/sync, and Google Drive backup are not complete. No demo accounts or seeded posts are included. Database environment variables are required for live data. Do not commit production secrets.
+
+## Email account security
+- Registration requires email verification before a session is created.
+- Six-digit verification codes expire after 10 minutes and have a five-attempt limit.
+- Verification resend is rate-limited to one request per minute.
+- Password reset links are single-use and expire after one hour.
+- Configure `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and `APP_URL` in the deployment environment. Never commit secrets.
+- Apply the new email-authentication SQL additions from the end of `db/schema.sql` to the existing Neon database before enabling this version.
