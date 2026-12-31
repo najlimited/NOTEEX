@@ -25,3 +25,27 @@ CREATE TABLE IF NOT EXISTS notifications(id TEXT PRIMARY KEY,title TEXT NOT NULL
 CREATE TABLE IF NOT EXISTS notification_reads(notification_id TEXT NOT NULL REFERENCES notifications(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,read_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),PRIMARY KEY(notification_id,user_id));
 CREATE INDEX IF NOT EXISTS notifications_created_idx ON notifications(created_at DESC);
 CREATE TABLE IF NOT EXISTS admin_audit_log(id TEXT PRIMARY KEY,admin_id TEXT NOT NULL REFERENCES users(id),action TEXT NOT NULL,details JSONB NOT NULL DEFAULT '{}'::jsonb,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+
+-- Moderation and message delivery/read status
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS delivered_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+CREATE TABLE IF NOT EXISTS user_blocks(
+  blocker_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  blocked_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY(blocker_id,blocked_id),
+  CHECK(blocker_id<>blocked_id)
+);
+CREATE TABLE IF NOT EXISTS user_reports(
+  id TEXT PRIMARY KEY,
+  reporter_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  reported_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+  post_id TEXT REFERENCES posts(id) ON DELETE SET NULL,
+  category TEXT NOT NULL CHECK(category IN ('spam','harassment','hate','impersonation','other')),
+  details TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','reviewing','resolved','dismissed')),
+  reviewed_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  reviewed_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS user_reports_status_idx ON user_reports(status,created_at DESC);
+CREATE INDEX IF NOT EXISTS user_blocks_blocked_idx ON user_blocks(blocked_id);
