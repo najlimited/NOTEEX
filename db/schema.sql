@@ -11,3 +11,9 @@ CREATE INDEX IF NOT EXISTS stories_expiry_idx ON stories(expires_at);
 CREATE INDEX IF NOT EXISTS users_username_idx ON users(username);
 CREATE INDEX IF NOT EXISTS messages_pair_idx ON messages(sender_id,recipient_id,created_at DESC);
 CREATE INDEX IF NOT EXISTS comments_post_idx ON post_comments(post_id,created_at);
+
+-- User-owned books for saved posts and diary pages
+CREATE TABLE IF NOT EXISTS saved_books(id TEXT PRIMARY KEY,owner_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,title TEXT NOT NULL CHECK(char_length(title) BETWEEN 1 AND 100),visibility TEXT NOT NULL DEFAULT 'private' CHECK(visibility IN ('private','public')),created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+CREATE TABLE IF NOT EXISTS saved_book_pages(id TEXT PRIMARY KEY,book_id TEXT NOT NULL REFERENCES saved_books(id) ON DELETE CASCADE,post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,saved_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),UNIQUE(book_id,post_id));
+CREATE INDEX IF NOT EXISTS saved_books_owner_idx ON saved_books(owner_id,updated_at DESC);
+CREATE INDEX IF NOT EXISTS saved_book_pages_idx ON saved_book_pages(book_id,saved_at ASC);
