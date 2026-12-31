@@ -73,3 +73,19 @@ CREATE TABLE IF NOT EXISTS password_reset_tokens(
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS password_reset_user_idx ON password_reset_tokens(user_id,created_at DESC);
+
+-- Login throttling and one-time 2FA recovery codes
+CREATE TABLE IF NOT EXISTS auth_login_attempts(
+  email TEXT PRIMARY KEY,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  window_started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  locked_until TIMESTAMPTZ
+);
+CREATE TABLE IF NOT EXISTS two_factor_recovery_codes(
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  code_hash TEXT NOT NULL,
+  used_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS two_factor_recovery_user_idx ON two_factor_recovery_codes(user_id,used_at);
