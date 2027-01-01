@@ -10,7 +10,8 @@ export async function POST(req:Request){
    await sql()`INSERT INTO auth_login_attempts(email,attempts,window_started_at,locked_until) VALUES(${email},1,NOW(),NULL) ON CONFLICT(email) DO UPDATE SET attempts=CASE WHEN auth_login_attempts.window_started_at<NOW()-INTERVAL '15 minutes' THEN 1 ELSE auth_login_attempts.attempts+1 END,window_started_at=CASE WHEN auth_login_attempts.window_started_at<NOW()-INTERVAL '15 minutes' THEN NOW() ELSE auth_login_attempts.window_started_at END,locked_until=CASE WHEN (CASE WHEN auth_login_attempts.window_started_at<NOW()-INTERVAL '15 minutes' THEN 1 ELSE auth_login_attempts.attempts+1 END)>=5 THEN NOW()+INTERVAL '15 minutes' ELSE NULL END`;
    return NextResponse.json({error:"ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।"},{status:401});
   }
-  if(!rows[0].email_verified)return NextResponse.json({error:"লগইনের আগে ইমেইল ভেরিফাই করুন। কোড না পেলে আবার পাঠান।",needsVerification:true},{status:403});
+  const settings=await sql()`SELECT setting_value FROM app_settings WHERE setting_key='verification_mode' LIMIT 1`;const verificationMode=String(settings[0]?.setting_value??"open");
+  if(verificationMode!=="open"&&!rows[0].email_verified)return NextResponse.json({error:"লগইনের আগে অ্যাকাউন্ট ভেরিফাই করুন।",needsVerification:true},{status:403});
   if(rows[0].two_factor_enabled){
    let valid=!!rows[0].two_factor_secret_enc&&verifyTotp(decryptTotpSecret(String(rows[0].two_factor_secret_enc)),otp);
    if(!valid&&otp.length>=8){
