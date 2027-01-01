@@ -20,3 +20,6 @@
 .privacylabel select{padding:11px;border:1px solid var(--line);border-radius:7px;background:#fff}
 .twofactor{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
 .twofactor p{font-size:12px;color:var(--muted)}
+
+/* Messenger: clear unread indicators and compact message timestamps */
+.unread-count{display:inline-block;margin-top:7px;padding:3px 8px;border-radius:999px;background:#e6efe9;color:#1d554b;font-size:10px;font-weight:700}.chatbox .message-status{display:block;margin-top:4px;text-align:right;color:#84918c;font-size:10px;font-weight:400}.chatbox p{padding:10px 12px;line-height:1.6}
