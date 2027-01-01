@@ -114,3 +114,17 @@ CREATE TABLE IF NOT EXISTS follow_requests(
   CHECK(requester_id<>target_id)
 );
 CREATE INDEX IF NOT EXISTS follow_requests_target_idx ON follow_requests(target_id,status,created_at DESC);
+
+-- Founder-managed team access. Team members receive only explicitly granted capabilities.
+CREATE TABLE IF NOT EXISTS admin_team_members(
+ id TEXT PRIMARY KEY,
+ email TEXT NOT NULL UNIQUE,
+ display_name TEXT NOT NULL,
+ role TEXT NOT NULL CHECK(role IN ('super_admin','moderator','support','developer','analyst')),
+ permissions JSONB NOT NULL DEFAULT '[]'::jsonb,
+ status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','suspended')),
+ invited_by TEXT NOT NULL REFERENCES users(id),
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS admin_team_status_idx ON admin_team_members(status,created_at DESC);
