@@ -18,6 +18,7 @@ export default async function ControlRoomPage(){
       <p style={{color:"#b6c7ce",lineHeight:1.7}}>স্বাগতম, {user.display_name}। এটি অনুমোদিত ব্যবস্থাপনা সদস্যদের জন্য ব্যক্তিগত প্রবেশদ্বার। এই পৃষ্ঠাটি সার্ভারে আপনার সেশন ও Founder allowlist যাচাই করে।</p>
       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:14,marginTop:26}}>
         <a href="/?panel=admin" style={{padding:20,border:"1px solid #294454",borderRadius:14,color:"#eaf7fb",textDecoration:"none",background:"#122633"}}><b>Admin Console</b><p style={{color:"#b6c7ce",fontSize:13,lineHeight:1.6}}>বর্তমান সাইটের অ্যাডমিন কন্ট্রোল, ব্র্যান্ড ও মডারেশন।</p></a>
+        <a href="/control-room/apis" style={{padding:20,border:"1px solid #294454",borderRadius:14,color:"#eaf7fb",textDecoration:"none",background:"#122633"}}><b>API Management · Founder Only</b><p style={{color:"#b6c7ce",fontSize:13,lineHeight:1.6}}>WhatsApp, custom API, access token ও service configuration নিরাপদে পরিচালনা করুন।</p></a>
         <a href="https://vercel.com" style={{padding:20,border:"1px solid #294454",borderRadius:14,color:"#eaf7fb",textDecoration:"none",background:"#122633"}}><b>Deployment & Logs</b><p style={{color:"#b6c7ce",fontSize:13,lineHeight:1.6}}>অনুমোদিত Vercel ড্যাশবোর্ডে যান।</p></a>
       </div>
       <p style={{marginTop:28,color:"#91a8b2",fontSize:12,lineHeight:1.7}}>নিরাপত্তা: এই URL গোপন থাকা কোনো নিরাপত্তা নিয়ন্ত্রণ নয়। API-গুলোও সার্ভার-সাইডে অনুমতি যাচাই করে। টিমের পৃথক ভূমিকা ও সীমিত অনুমতি চালু করার আগে কাউকে Founder allowlist-এ যোগ করবেন না।</p>
