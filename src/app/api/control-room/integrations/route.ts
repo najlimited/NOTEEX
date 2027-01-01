@@ -1,6 +1,6 @@
 import{NextResponse}from"next/server";import{randomUUID,createCipheriv,createDecipheriv,createHash,randomBytes}from"node:crypto";import{currentUser}from"@/lib/auth";import{sql}from"@/lib/db";
 export const runtime="nodejs";
-function founder(email:string){return(process.env.ADMIN_EMAILS??"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean).includes(email.toLowerCase())}
+function founder(email:string){const primary=(process.env.FOUNDER_EMAIL??(process.env.ADMIN_EMAILS??"").split(",")[0]??"").trim().toLowerCase();return !!primary&&email.toLowerCase()===primary}
 function key(){const secret=process.env.AUTH_SECRET;if(!secret||secret.length<32)throw new Error("AUTH_SECRET missing");return createHash("sha256").update(secret).digest()}
 function seal(value:string){if(!value)return"";const iv=randomBytes(12),cipher=createCipheriv("aes-256-gcm",key(),iv);const encrypted=Buffer.concat([cipher.update(value,"utf8"),cipher.final()]);return[iv.toString("base64"),cipher.getAuthTag().toString("base64"),encrypted.toString("base64")].join(".")}
 function unseal(value:string){if(!value)return"";try{const[iv,tag,data]=value.split(".");const decipher=createDecipheriv("aes-256-gcm",key(),Buffer.from(iv,"base64"));decipher.setAuthTag(Buffer.from(tag,"base64"));return Buffer.concat([decipher.update(Buffer.from(data,"base64")),decipher.final()]).toString("utf8")}catch{return""}}
