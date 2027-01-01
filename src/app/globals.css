@@ -43,3 +43,7 @@
 
 .authgateform>button:not(.link){min-height:48px;border:0;border-radius:10px;background:#163f4d;color:white;font-size:14px;font-weight:750;cursor:pointer}.authgateform>button:disabled{opacity:.65;cursor:wait}.authgateform .link{justify-self:start;border:0;background:transparent;color:#287f91;padding:5px 0;cursor:pointer}.authheading{display:flex;align-items:center;justify-content:space-between;gap:10px}.authheading b{font-size:17px}.authgate .brand{display:flex;align-items:center;min-height:56px}.authgate footer{padding:22px;text-align:center;color:var(--muted);font-size:11px}
 @media(max-width:560px){.authgatepanel{margin:18px 12px;padding:22px 18px;border-radius:16px}.authheading{align-items:flex-start;flex-direction:column;gap:8px}}
+
+/* Keep password fields masked; suppress browser-provided reveal affordances where supported. */
+.authgateform input[type="password"]{-webkit-appearance:none;appearance:none;}
+.authgateform input[type="password"]::-ms-reveal,.authgateform input[type="password"]::-ms-clear{display:none;width:0;height:0;}
